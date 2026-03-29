@@ -1,0 +1,111 @@
+{% extends "wellnest/base.html" %}
+{% load static %}
+{% block title %}Privacy Settings — WellNest{% endblock %}
+{% block content %}
+<div id="app" class="screen">
+  <div class="header" style="padding-top:12px;">
+    <a href="{% url 'dashboard' %}" class="link-btn">← Back</a>
+    <h2 class="brand" style="font-size:22px;">Privacy Settings 🔒</h2>
+    <div></div>
+  </div>
+
+  <div class="card" style="padding:24px;margin-bottom:14px;">
+    <p style="color:var(--muted);font-size:13px;margin:0 0 20px;line-height:1.6;">
+      Control what your family members can see. Your wellness journey is yours — share only what feels right. 💚
+    </p>
+
+    <!-- Toggles -->
+    <div class="privacy-row">
+      <div>
+        <div style="font-weight:700;">Share Mood</div>
+        <div style="color:var(--muted);font-size:13px;">Family can see your daily mood</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="share-mood" {% if privacy.share_mood %}checked{% endif %} onchange="savePrivacy()"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="privacy-row">
+      <div>
+        <div style="font-weight:700;">Share Sleep Quality</div>
+        <div style="color:var(--muted);font-size:13px;">Family can see how you slept</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="share-sleep" {% if privacy.share_sleep %}checked{% endif %} onchange="savePrivacy()"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="privacy-row">
+      <div>
+        <div style="font-weight:700;">Share Activity</div>
+        <div style="color:var(--muted);font-size:13px;">Family can see your movement</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="share-activity" {% if privacy.share_activity %}checked{% endif %} onchange="savePrivacy()"/>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <!-- Privacy Level -->
+    <div style="margin-top:20px;">
+      <div style="font-weight:700;margin-bottom:6px;">Privacy Level</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <label class="privacy-level-opt {% if privacy.privacy_level == 'full' %}selected{% endif %}" onclick="selectLevel('full', this)">
+          <input type="radio" name="privacy-level" value="full" {% if privacy.privacy_level == 'full' %}checked{% endif %} style="display:none;"/>
+          <span style="font-size:16px;">🌐</span>
+          <div><strong>Full Access</strong><br/><small style="color:var(--muted);">Family sees mood, sleep, activity</small></div>
+        </label>
+        <label class="privacy-level-opt {% if privacy.privacy_level == 'summary' %}selected{% endif %}" onclick="selectLevel('summary', this)">
+          <input type="radio" name="privacy-level" value="summary" {% if privacy.privacy_level == 'summary' %}checked{% endif %} style="display:none;"/>
+          <span style="font-size:16px;">📋</span>
+          <div><strong>Summary Only</strong><br/><small style="color:var(--muted);">Family sees general wellbeing only</small></div>
+        </label>
+        <label class="privacy-level-opt {% if privacy.privacy_level == 'private' %}selected{% endif %}" onclick="selectLevel('private', this)">
+          <input type="radio" name="privacy-level" value="private" {% if privacy.privacy_level == 'private' %}checked{% endif %} style="display:none;"/>
+          <span style="font-size:16px;">🔒</span>
+          <div><strong>Private</strong><br/><small style="color:var(--muted);">Family cannot see any details</small></div>
+        </label>
+      </div>
+    </div>
+
+    <div id="save-indicator" style="text-align:center;margin-top:16px;color:var(--primary);font-size:13px;opacity:0;transition:opacity 0.3s;">
+      ✅ Saved!
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-bottom:16px;">
+    <a href="{% url 'logout' %}" class="btn" style="color:var(--accent);background:rgba(213,141,114,0.12);padding:12px 28px;border-radius:999px;font-weight:700;display:inline-block;">
+      Log Out
+    </a>
+  </div>
+</div>
+
+<script>
+const CSRF = '{{ csrf_token }}';
+let saveTimeout;
+
+function selectLevel(level, el) {
+  document.querySelectorAll('.privacy-level-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked = true;
+  savePrivacy();
+}
+
+async function savePrivacy() {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async () => {
+    const form = new FormData();
+    form.append('csrfmiddlewaretoken', CSRF);
+    form.append('share_mood', document.getElementById('share-mood').checked ? 'true' : 'false');
+    form.append('share_sleep', document.getElementById('share-sleep').checked ? 'true' : 'false');
+    form.append('share_activity', document.getElementById('share-activity').checked ? 'true' : 'false');
+    const level = document.querySelector('input[name="privacy-level"]:checked');
+    form.append('privacy_level', level ? level.value : 'full');
+    await fetch('{% url "privacy_save" %}', { method: 'POST', body: form });
+    const ind = document.getElementById('save-indicator');
+    ind.style.opacity = '1';
+    setTimeout(() => ind.style.opacity = '0', 2000);
+  }, 400);
+}
+</script>
+{% endblock %}

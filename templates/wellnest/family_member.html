@@ -1,0 +1,32 @@
+{% extends "wellnest/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="family-member-page" x-data>
+    <header class="page-header">
+        <a href="{% url 'index' %}" class="back-btn">←</a>
+        <h1>Mom 🧡</h1>
+    </header>
+
+    <main class="page-content">
+        <section class="card interaction-card">
+            <h2>Send a Care Pulse 💛</h2>
+            <textarea class="form-input" placeholder="Thinking of you..."></textarea>
+            <button class="btn btn-primary full-width">Send Care Pulse 💛</button>
+        </section>
+
+        <section class="card interaction-card">
+            <h2>Write a Love Note 💌</h2>
+            <textarea class="form-input" placeholder="Write something from the heart..."></textarea>
+            <button class="btn btn-primary full-width">Send Love Note 💌</button>
+        </section>
+
+        <section class="card interaction-card">
+            <h2>Suggest a Gentle Goal 🌿</h2>
+            <input type="text" class="form-input" placeholder="Or type a wellness suggestion...">
+            <button class="btn btn-primary full-width">Suggest Goal 🌿</button>
+        </section>
+    </main>
+</div>
+{% endblock %}
+

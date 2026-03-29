@@ -1,0 +1,167 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" />
+    <link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" />
+    <title>WellNest Family Circle</title>
+    <meta name="description" content="WellNest Family Circle wellness companion app" />
+    <link rel="stylesheet" href="{% static 'wellnest/styles.css' %}" />
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'wellnest/app.js' %}"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+  </head>
+  <body x-data="wellnestApp()">
+    <div x-show="view === 'welcome'" class="welcome-screen" style="display: none;">
+        <div class="welcome-content">
+            <div class="logo">🌿</div>
+            <h1 class="brand-title">WellNest</h1>
+            <p class="tagline">Your family's wellness, woven together</p>
+            <div class="auth-buttons">
+                <button @click="login" class="btn btn-primary">Login</button>
+                <button class="btn btn-secondary">Sign Up</button>
+                <button @click="continueAsGuest" class="btn btn-secondary">Continue as Guest 🌸</button>
+            </div>
+        </div>
+        <div class="welcome-footer">
+            <div class="footer-item">
+                <span>📊</span>
+                <p>Track</p>
+            </div>
+            <div class="footer-item">
+                <span>💛</span>
+                <p>Connect</p>
+            </div>
+            <div class="footer-item">
+                <span>🌱</span>
+                <p>Grow</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login screen -->
+    <div x-show="view === 'login'" class="auth-screen" x-cloak>
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="logo-orb">🌿</div>
+                <h1 class="brand">WellNest</h1>
+                <p class="subtitle">Welcome back, beautiful soul 🌸</p>
+            </div>
+
+            <form @submit.prevent="handleLogin">
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" class="form-input" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="Your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Sign In 🌿</button>
+            </form>
+
+            <p class="auth-switch">New here? <a href="#" @click.prevent="view = 'signup'">Create an account</a></p>
+
+            <div class="promise-row">
+                <div class="promise">
+                    <span>🔒</span>
+                    <p>Private & Secure</p>
+                </div>
+                <div class="promise">
+                    <span>💚</span>
+                    <p>Judgment Free</p>
+                </div>
+                <div class="promise">
+                    <span>🌿</span>
+                    <p>Always Here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="view === 'dashboard'" class="main-dashboard" x-cloak>
+        <header class="app-header">
+            <div>
+                <p class="good-afternoon">Good afternoon 👋</p>
+                <h1 x-text="`Sri Kiran 🌸`"></h1>
+                <p class="date" x-text="currentDate"></p>
+            </div>
+            <button @click="logout" class="logout-btn">Logout</button>
+        </header>
+
+        <div class="dashboard-content">
+            <div class="dashboard-main">
+                <section class="card no-check-in">
+                    <p>No check-in yet today</p>
+                    <p>Take a moment to log how you're feeling. It matters.</p>
+                </section>
+
+                <section class="card nesti-tip">
+                    <p>✨ Nesti's tip for today</p>
+                    <p>Reach out to someone you love today — a message, a call, even a smile. Connection heals. 💛</p>
+                </section>
+
+                <h2>Quick Actions</h2>
+                <section class="quick-actions-grid">
+                    <button class="action-btn">
+                        <span>🧡</span>
+                        Mom's Status
+                    </button>
+                    <button class="action-btn">
+                        <span>🤖</span>
+                        Nesti AI
+                    </button>
+                    <button class="action-btn">
+                        <span>🧘‍♀️</span>
+                        Sanctuary
+                    </button>
+                    <button class="action-btn">
+                        <span>📊</span>
+                        Reports
+                    </button>
+                </section>
+            </div>
+            <div class="dashboard-sidebar">
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <p>0</p>
+                        <p>Day Streak 🔥</p>
+                    </div>
+                    <div class="stat-card">
+                        <p>💚</p>
+                        <p>You're loved</p>
+                    </div>
+                    <div class="stat-card">
+                        <p>🌿</p>
+                        <p>WellNest</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-btn active">
+                <span>🏠</span>
+                Home
+            </button>
+            <button class="nav-btn">
+                <span>🧡</span>
+                Mom
+            </button>
+            <button class="nav-btn">
+                <span>🤖</span>
+                Nesti
+            </button>
+            <button class="nav-btn">
+                <span>🧘‍♀️</span>
+                Sanctuary
+            </button>
+        </nav>
+    </div>
+</body>
+</html>

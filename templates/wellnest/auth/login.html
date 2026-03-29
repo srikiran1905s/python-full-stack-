@@ -1,0 +1,40 @@
+{% extends "wellnest/base.html" %}
+{% load static %}
+{% block title %}Sign In — WellNest{% endblock %}
+{% block content %}
+<div class="auth-screen screen">
+  <div class="auth-card card">
+    <div class="auth-logo">
+      <div class="logo-orb">🌿</div>
+      <h1 class="brand">WellNest</h1>
+      <p class="subtitle">Welcome back, beautiful soul 🌸</p>
+    </div>
+
+    {% if error %}
+    <div class="form-error-banner"><p>{{ error }}</p></div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-input" placeholder="your@email.com"
+               value="{{ form.email.value|default:'' }}" autofocus required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-input" placeholder="Your password" required/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:18px;">Sign In 💚</button>
+    </form>
+
+    <p class="auth-switch">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+
+    <div class="promise-row">
+      <div class="promise"><div style="font-size:20px">🔒</div><div>Private & Secure</div></div>
+      <div class="promise"><div style="font-size:20px">💚</div><div>Judgment Free</div></div>
+      <div class="promise"><div style="font-size:20px">🌿</div><div>Always Here</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends "wellnest/base.html" %}
+{% load static %}
+{% block title %}Daily Check-in — WellNest{% endblock %}
+{% block content %}
+<div id="app" class="screen">
+  <div class="header" style="padding-top:12px;">
+    <a href="{% url 'dashboard' %}" class="link-btn">← Back</a>
+    <h2 class="brand" style="font-size:22px;">Daily Check-in</h2>
+    <div></div>
+  </div>
+
+  {% if existing %}
+  <!-- Already checked in -->
+  <div class="success-card card" style="margin-top:40px;text-align:center;padding:40px 24px;">
+    <div style="font-size:64px;line-height:1;">✨</div>
+    <h2 class="brand" style="margin:16px 0 8px;">All done for today!</h2>
+    <p style="color:var(--muted);margin:0 0 6px;">You checked in earlier — feeling <strong>{{ existing.mood }}</strong>.</p>
+    <p style="color:var(--muted);font-size:13px;">Come back tomorrow to keep your streak going 🔥</p>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary" style="margin-top:24px;display:inline-block;">Back to Dashboard</a>
+  </div>
+  {% else %}
+  <!-- Wizard -->
+  <div id="checkin-wizard">
+    <!-- Progress dots -->
+    <div class="progress-dots" id="progress-dots">
+      <span class="dot active" data-step="1"></span>
+      <span class="dot" data-step="2"></span>
+      <span class="dot" data-step="3"></span>
+      <span class="dot" data-step="4"></span>
+      <span class="dot" data-step="5"></span>
+    </div>
+
+    <!-- Step 1: Mood -->
+    <div class="form-step" id="step-1">
+      <h2 class="brand">How are you feeling today?</h2>
+      <p class="subtitle">Choose what resonates most</p>
+      <div class="options">
+        <button class="option chip-btn" data-field="mood" data-value="Happy" onclick="selectOption(this)">
+          <div class="emoji">😊</div><div class="name">Happy</div>
+        </button>
+        <button class="option chip-btn" data-field="mood" data-value="Calm" onclick="selectOption(this)">
+          <div class="emoji">😌</div><div class="name">Calm</div>
+        </button>
+        <button class="option chip-btn" data-field="mood" data-value="Neutral" onclick="selectOption(this)">
+          <div class="emoji">😐</div><div class="name">Neutral</div>
+        </button>
+        <button class="option chip-btn" data-field="mood" data-value="Sad" onclick="selectOption(this)">
+          <div class="emoji">😢</div><div class="name">Sad</div>
+        </button>
+        <button class="option chip-btn" data-field="mood" data-value="Stressed" onclick="selectOption(this)">
+          <div class="emoji">😰</div><div class="name">Stressed</div>
+        </button>
+        <button class="option chip-btn" data-field="mood" data-value="Tired" onclick="selectOption(this)">
+          <div class="emoji">😴</div><div class="name">Tired</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Sleep -->
+    <div class="form-step" id="step-2" style="display:none;">
+      <h2 class="brand">How did you sleep?</h2>
+      <p class="subtitle">Your rest tells us a lot</p>
+      <div class="options" style="grid-template-columns:repeat(3,1fr);">
+        <button class="option chip-btn" data-field="sleep" data-value="Poor" onclick="selectOption(this)">
+          <div class="emoji">🥱</div><div class="name">Poor</div>
+        </button>
+        <button class="option chip-btn" data-field="sleep" data-value="Okay" onclick="selectOption(this)">
+          <div class="emoji">😴</div><div class="name">Okay</div>
+        </button>
+        <button class="option chip-btn" data-field="sleep" data-value="Good" onclick="selectOption(this)">
+          <div class="emoji">🌙</div><div class="name">Good</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Activity -->
+    <div class="form-step" id="step-3" style="display:none;">
+      <h2 class="brand">Movement today?</h2>
+      <p class="subtitle">All activity counts</p>
+      <div class="options">
+        <button class="option chip-btn" data-field="activity" data-value="Walked" onclick="selectOption(this)">
+          <div class="emoji">🚶‍♀️</div><div class="name">Walked</div>
+        </button>
+        <button class="option chip-btn" data-field="activity" data-value="Yoga/Exercise" onclick="selectOption(this)">
+          <div class="emoji">🧘‍♀️</div><div class="name">Yoga / Exercise</div>
+        </button>
+        <button class="option chip-btn" data-field="activity" data-value="Rested" onclick="selectOption(this)">
+          <div class="emoji">🛋️</div><div class="name">Rested</div>
+        </button>
+        <button class="option chip-btn" data-field="activity" data-value="Not Active" onclick="selectOption(this)">
+          <div class="emoji">💤</div><div class="name">Not Active</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 4: Diet -->
+    <div class="form-step" id="step-4" style="display:none;">
+      <h2 class="brand">How did you eat?</h2>
+      <p class="subtitle">No judgment, just honesty</p>
+      <div class="options">
+        <button class="option chip-btn" data-field="diet" data-value="Healthy" onclick="selectOption(this)">
+          <div class="emoji">🥗</div><div class="name">Healthy</div>
+        </button>
+        <button class="option chip-btn" data-field="diet" data-value="Normal" onclick="selectOption(this)">
+          <div class="emoji">🍽️</div><div class="name">Normal</div>
+        </button>
+        <button class="option chip-btn" data-field="diet" data-value="Junk Food" onclick="selectOption(this)">
+          <div class="emoji">🍕</div><div class="name">Junk Food</div>
+        </button>
+        <button class="option chip-btn" data-field="diet" data-value="Skipped Meals" onclick="selectOption(this)">
+          <div class="emoji">⏭️</div><div class="name">Skipped Meals</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 5: Notes -->
+    <div class="form-step" id="step-5" style="display:none;">
+      <h2 class="brand">Anything on your mind?</h2>
+      <p class="subtitle">This is your private space. No filters needed.</p>
+      <textarea id="notes-input" class="note-input" placeholder="Write whatever feels right... or leave it blank 🌸" rows="5"></textarea>
+    </div>
+
+    <!-- Navigation -->
+    <div style="display:flex;gap:12px;margin-top:28px;">
+      <button class="btn btn-muted" id="back-btn" onclick="prevStep()" style="display:none;flex:1;">← Back</button>
+      <button class="btn btn-primary" id="next-btn" onclick="nextStep()" style="flex:1;opacity:0.5;pointer-events:none;">Next →</button>
+    </div>
+
+    <!-- Success -->
+    <div id="success-card" class="success-card card" style="display:none;text-align:center;padding:40px 24px;">
+      <div style="font-size:64px;line-height:1;">🌸</div>
+      <h2 class="brand" style="margin:16px 0 8px;">Check-in Complete!</h2>
+      <p style="color:var(--muted);">You showed up for yourself today. That's everything. 💚</p>
+      <a href="{% url 'dashboard' %}" class="btn btn-primary" style="margin-top:24px;display:inline-block;">Back to Dashboard</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+const STEPS = 5;
+let currentStep = 1;
+const data = { mood: '', sleep: '', activity: '', diet: '', notes: '' };
+
+function updateDots() {
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.classList.toggle('active', i < currentStep);
+  });
+}
+
+function selectOption(btn) {
+  const field = btn.dataset.field;
+  const value = btn.dataset.value;
+  data[field] = value;
+  // Clear sibling selections
+  btn.closest('.options').querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  // Enable next
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.opacity = '1';
+  nextBtn.style.pointerEvents = 'auto';
+}
+
+function nextStep() {
+  if (currentStep === 5) { submitCheckin(); return; }
+  document.getElementById('step-' + currentStep).style.display = 'none';
+  currentStep++;
+  const stepEl = document.getElementById('step-' + currentStep);
+  stepEl.style.display = 'block';
+  stepEl.style.animation = 'fade-in 0.3s ease';
+  document.getElementById('back-btn').style.display = 'block';
+  updateDots();
+  // Reset next button for new step
+  const nextBtn = document.getElementById('next-btn');
+  if (currentStep === 5) {
+    nextBtn.textContent = 'Save Check-in ✨';
+    nextBtn.style.opacity = '1';
+    nextBtn.style.pointerEvents = 'auto';
+  } else {
+    const fieldMap = { 2: 'sleep', 3: 'activity', 4: 'diet' };
+    if (!data[fieldMap[currentStep]]) {
+      nextBtn.style.opacity = '0.5';
+      nextBtn.style.pointerEvents = 'none';
+    } else {
+      nextBtn.style.opacity = '1';
+      nextBtn.style.pointerEvents = 'auto';
+    }
+  }
+}
+
+function prevStep() {
+  if (currentStep === 1) return;
+  document.getElementById('step-' + currentStep).style.display = 'none';
+  currentStep--;
+  document.getElementById('step-' + currentStep).style.display = 'block';
+  if (currentStep === 1) document.getElementById('back-btn').style.display = 'none';
+  updateDots();
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.textContent = currentStep === 5 ? 'Save Check-in ✨' : 'Next →';
+  nextBtn.style.opacity = '1';
+  nextBtn.style.pointerEvents = 'auto';
+}
+
+async function submitCheckin() {
+  data.notes = document.getElementById('notes-input').value;
+  const form = new FormData();
+  form.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+  Object.entries(data).forEach(([k, v]) => form.append(k, v));
+  const r = await fetch('{% url "checkin_submit" %}', { method: 'POST', body: form });
+  const json = await r.json();
+  if (json.success) {
+    document.getElementById('checkin-wizard').style.display = 'none';
+    document.getElementById('success-card').style.display = 'block';
+    showToast('Check-in saved! 🌸');
+  }
+}
+</script>
+{% endblock %}

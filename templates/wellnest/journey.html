@@ -1,0 +1,135 @@
+{% extends "wellnest/base.html" %}
+{% load static %}
+{% block title %}Wellness Journey — WellNest{% endblock %}
+{% block content %}
+<div id="app" class="screen">
+  <div class="header" style="padding-top:12px;">
+    <a href="{% url 'dashboard' %}" class="link-btn">← Back</a>
+    <h2 class="brand" style="font-size:22px;">Wellness Journey</h2>
+    <div></div>
+  </div>
+
+  <!-- Wellness Tree -->
+  <div class="tree card" style="margin-bottom:12px;">
+    <div class="emoji">{{ tree_emoji }}</div>
+    <div style="margin-top:12px;">
+      <strong style="text-transform:capitalize;font-family:'Playfair Display',serif;font-size:20px;">{{ tree_state }}</strong>
+      <p style="color:var(--muted);font-size:13px;margin:4px 0 0;">Based on your last 7 days</p>
+    </div>
+    <!-- Health Progress Bar -->
+    <div style="margin-top:16px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+        <span style="color:var(--muted);">Wellness Score</span>
+        <span style="font-weight:700;color:var(--primary);">{{ health_score }}%</span>
+      </div>
+      <div class="health-bar">
+        <div id="health-bar-fill" style="width:0%;transition:width 1.2s cubic-bezier(.4,0,.2,1);"></div>
+      </div>
+    </div>
+    <!-- Streak Rings -->
+    <div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+      {% for ring in streak_ring_list %}
+      <div class="streak-ring earned" title="Week {{ ring }}">{{ ring }}</div>
+      {% endfor %}
+      <span style="font-size:12px;color:var(--muted);">{{ streak_rings }} week{{ streak_rings|pluralize }} completed 🏆</span>
+    </div>
+  </div>
+
+  <!-- Badges -->
+  <h2 class="section-title">Your Badges</h2>
+  <div class="support-grid" style="margin-bottom:14px;">
+    {% for badge in badges %}
+    <div class="support card badge-card {% if badge.earned %}badge-earned{% else %}badge-locked{% endif %}">
+      <span class="emoji">{{ badge.emoji }}</span>
+      <span class="name">{{ badge.name }}</span>
+      <span class="desc">{{ badge.desc }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Monthly Mood Calendar -->
+  <h2 class="section-title">Monthly Mood Calendar</h2>
+  <div class="card" style="padding:16px;margin-bottom:14px;">
+    <div id="mood-calendar" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;"></div>
+  </div>
+
+  <!-- Charts -->
+  <h2 class="section-title">Sleep Trend (14 days)</h2>
+  <div class="card" style="padding:16px;margin-bottom:14px;">
+    <canvas id="sleepChart" height="160"></canvas>
+  </div>
+
+  <h2 class="section-title">Mood Trend (14 days)</h2>
+  <div class="card" style="padding:16px;margin-bottom:14px;">
+    <canvas id="moodChart" height="160"></canvas>
+  </div>
+</div>
+
+<script>
+// Animate health bar
+setTimeout(() => {
+  document.getElementById('health-bar-fill').style.width = '{{ health_score }}%';
+}, 200);
+
+// Mood Calendar
+const calData = {{ calendar_data|safe }};
+const cal = document.getElementById('mood-calendar');
+calData.forEach(day => {
+  const dot = document.createElement('div');
+  const colors = { green: '#3b9c7c', yellow: '#f0b429', red: '#e05c5c', none: '#e0d5c8' };
+  dot.style.cssText = `width:20px;height:20px;border-radius:50%;background:${colors[day.color]};
+    display:flex;align-items:center;justify-content:center;font-size:9px;color:white;font-weight:700;`;
+  if (day.color !== 'none') dot.textContent = day.date;
+  dot.title = 'Day ' + day.date;
+  cal.appendChild(dot);
+});
+
+// Charts
+const labels = {{ chart_labels|safe }};
+const sleepData = {{ sleep_data|safe }};
+const moodData = {{ mood_data|safe }};
+
+const chartDefaults = {
+  responsive: true,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 45 } },
+    y: { grid: { color: 'rgba(0,0,0,0.05)' }, min: 0, max: 5 }
+  }
+};
+
+new Chart(document.getElementById('sleepChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      data: sleepData,
+      borderColor: '#3b9c7c',
+      backgroundColor: 'rgba(59,156,124,0.12)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#3b9c7c',
+      pointRadius: 4,
+    }]
+  },
+  options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, max: 3, ticks: { callback: v => ['','Poor','Okay','Good'][v] } } } }
+});
+
+new Chart(document.getElementById('moodChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      data: moodData,
+      borderColor: '#d58d72',
+      backgroundColor: 'rgba(213,141,114,0.12)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#d58d72',
+      pointRadius: 4,
+    }]
+  },
+  options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, max: 5, ticks: { callback: v => ['','Stressed','Sad','Neutral','Calm','Happy'][v] } } } }
+});
+</script>
+{% endblock %}

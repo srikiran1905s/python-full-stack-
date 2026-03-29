@@ -1,0 +1,104 @@
+{% extends "wellnest/base.html" %}
+{% load static %}
+{% block title %}Nesti AI Chat — WellNest{% endblock %}
+{% block content %}
+<div id="app" class="screen" style="padding-bottom:100px;">
+  <div class="header" style="padding-top:12px;">
+    <a href="{% url 'dashboard' %}" class="link-btn">← Back</a>
+    <div style="text-align:center;">
+      <h2 class="brand" style="font-size:20px;">Nesti 💬</h2>
+      <p style="margin:0;font-size:11px;color:var(--primary);">Your wellness companion</p>
+    </div>
+    <div></div>
+  </div>
+
+  <!-- Chat window -->
+  <div id="chat-window" class="chat-window">
+    <!-- Welcome message if no history -->
+    {% if not history %}
+    <div class="chat-bubble nesti-bubble">
+      <p>Hello! I'm Nesti, your warm wellness companion 🌸 I'm here to listen, support, and cheer you on. How are you feeling today?</p>
+    </div>
+    {% endif %}
+
+    {% for msg in history %}
+    <div class="chat-bubble {% if msg.sender == 'user' %}user-bubble{% else %}nesti-bubble{% endif %}">
+      <p>{{ msg.text }}</p>
+    </div>
+    {% endfor %}
+
+    <!-- Typing indicator -->
+    <div id="typing-indicator" class="chat-bubble nesti-bubble" style="display:none;">
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="chat-input-bar">
+    <textarea id="chat-input" class="chat-textarea" rows="1"
+              placeholder="Talk to Nesti... she's listening 🌿"
+              onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+    <button class="chat-send-btn" onclick="sendMsg()" id="send-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const CSRF = '{{ csrf_token }}';
+const chatWindow = document.getElementById('chat-window');
+
+function scrollDown() {
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+}
+scrollDown();
+
+function addBubble(text, sender) {
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble ' + (sender === 'user' ? 'user-bubble' : 'nesti-bubble');
+  const p = document.createElement('p');
+  p.textContent = text;
+  bubble.appendChild(p);
+  chatWindow.insertBefore(bubble, document.getElementById('typing-indicator'));
+  scrollDown();
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  input.rows = 1;
+
+  addBubble(msg, 'user');
+
+  // Show typing
+  const typing = document.getElementById('typing-indicator');
+  typing.style.display = 'flex';
+  scrollDown();
+
+  const form = new FormData();
+  form.append('csrfmiddlewaretoken', CSRF);
+  form.append('message', msg);
+
+  setTimeout(async () => {
+    const r = await fetch('{% url "nesti_chat" %}', { method: 'POST', body: form });
+    const data = await r.json();
+    typing.style.display = 'none';
+    if (data.success) {
+      addBubble(data.reply, 'nesti');
+    }
+  }, 1500);
+}
+
+// Auto-expand textarea
+document.getElementById('chat-input').addEventListener('input', function() {
+  this.rows = 1;
+  const lines = Math.ceil(this.scrollHeight / 24);
+  this.rows = Math.min(lines, 4);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "wellnest/base.html" %}
+{% load static %}
+{% block title %}Reports — WellNest{% endblock %}
+{% block content %}
+<div id="app" class="screen">
+  <div class="header" style="padding-top:12px;">
+    <a href="{% url 'dashboard' %}" class="link-btn">← Back</a>
+    <h2 class="brand" style="font-size:22px;">Reports 📊</h2>
+    <div></div>
+  </div>
+
+  <!-- Weekly Summary -->
+  <h2 class="section-title">This Week at a Glance</h2>
+  <div class="stats" style="margin-bottom:14px;">
+    <div class="stat card">
+      <div class="val">{{ stats.checkins }}</div>
+      <div style="font-size:11px;color:var(--muted);">Check-ins ✅</div>
+    </div>
+    <div class="stat card">
+      <div class="val">{{ stats.good_sleep }}</div>
+      <div style="font-size:11px;color:var(--muted);">Good Sleep 🌙</div>
+    </div>
+    <div class="stat card">
+      <div class="val">{{ stats.active_days }}</div>
+      <div style="font-size:11px;color:var(--muted);">Active Days 🚶</div>
+    </div>
+  </div>
+
+  <!-- Nesti Monthly Insight -->
+  <div class="suggestion card" style="margin-bottom:14px;border-left:3px solid var(--primary);">
+    <div class="kicker" style="margin-bottom:6px;">💬 Nesti's monthly insight</div>
+    <div class="text" style="font-weight:500;line-height:1.7;font-size:14px;">{{ insight }}</div>
+  </div>
+
+  <!-- Mood Distribution -->
+  <h2 class="section-title">Mood Distribution (30 days)</h2>
+  <div class="card" style="padding:16px;margin-bottom:14px;">
+    <canvas id="moodDistChart" height="180"></canvas>
+  </div>
+
+  <!-- 30-day Sleep Trend -->
+  <h2 class="section-title">Sleep Trend (30 days)</h2>
+  <div class="card" style="padding:16px;margin-bottom:14px;">
+    <canvas id="sleepTrendChart" height="160"></canvas>
+  </div>
+
+  <!-- 30-day Mood Trend -->
+  <h2 class="section-title">Mood Trend (30 days)</h2>
+  <div class="card" style="padding:16px;margin-bottom:14px;">
+    <canvas id="moodTrendChart" height="160"></canvas>
+  </div>
+</div>
+
+<script>
+const moodDist = {{ mood_dist|safe }};
+const sleepTrend = {{ sleep_trend|safe }};
+const moodTrend = {{ mood_trend|safe }};
+const labels = {{ labels|safe }};
+
+// Mood distribution bar chart
+new Chart(document.getElementById('moodDistChart'), {
+  type: 'bar',
+  data: {
+    labels: Object.keys(moodDist),
+    datasets: [{
+      data: Object.values(moodDist),
+      backgroundColor: ['#3b9c7c','#9bde7e','#d0d0d0','#c8b6dc','#90b8e0','#e05c5c'],
+      borderRadius: 8,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { stepSize: 1 } }
+    }
+  }
+});
+
+const lineDefaults = {
+  responsive: true,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 45, maxTicksLimit: 10 } },
+    y: { grid: { color: 'rgba(0,0,0,0.05)' } }
+  }
+};
+
+// Sleep trend
+new Chart(document.getElementById('sleepTrendChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      data: sleepTrend,
+      borderColor: '#3b9c7c',
+      backgroundColor: 'rgba(59,156,124,0.1)',
+      fill: true, tension: 0.4,
+      pointRadius: 2, pointBackgroundColor: '#3b9c7c'
+    }]
+  },
+  options: { ...lineDefaults, scales: { ...lineDefaults.scales, y: { ...lineDefaults.scales.y, max: 3, ticks: { callback: v => ['','Poor','Okay','Good'][v] } } } }
+});
+
+// Mood trend
+new Chart(document.getElementById('moodTrendChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      data: moodTrend,
+      borderColor: '#d58d72',
+      backgroundColor: 'rgba(213,141,114,0.1)',
+      fill: true, tension: 0.4,
+      pointRadius: 2, pointBackgroundColor: '#d58d72'
+    }]
+  },
+  options: { ...lineDefaults, scales: { ...lineDefaults.scales, y: { ...lineDefaults.scales.y, max: 5, ticks: { callback: v => ['','Stressed','Sad','Neutral','Calm','Happy'][v] } } } }
+});
+</script>
+{% endblock %}

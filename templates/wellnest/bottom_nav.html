@@ -1,0 +1,18 @@
+<nav class="bottom-nav">
+    <a href="{% url 'index' %}" class="nav-btn {% if active_page == 'home' %}active{% endif %}">
+        <span>🏠</span>
+        Home
+    </a>
+    <a href="{% url 'family_member' %}" class="nav-btn {% if active_page == 'mom' %}active{% endif %}">
+        <span>🧡</span>
+        Mom
+    </a>
+    <button class="nav-btn {% if active_page == 'nesti' %}active{% endif %}">
+        <span>🤖</span>
+        Nesti
+    </button>
+    <button class="nav-btn {% if active_page == 'sanctuary' %}active{% endif %}">
+        <span>🧘‍♀️</span>
+        Sanctuary
+    </button>
+</nav>

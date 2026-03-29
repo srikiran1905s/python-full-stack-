@@ -1,0 +1,87 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}WellNest Family Circle{% endblock %}</title>
+  <meta name="description" content="WellNest — Your thoughtful maternal wellness companion"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌿%3C/text%3E%3C/svg%3E"/>
+  <link rel="stylesheet" href="{% static 'wellnest/styles.css' %}"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  {% block content %}{% endblock %}
+
+  {% if user.is_authenticated %}
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" id="bottom-nav">
+    {% if user.role == 'mother' %}
+    <a href="{% url 'dashboard' %}" class="nav-btn {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" title="Home">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </a>
+    <a href="{% url 'checkin' %}" class="nav-btn {% if request.resolver_match.url_name == 'checkin' %}active{% endif %}" title="Check-in">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label">Check-in</span>
+    </a>
+    <a href="{% url 'journey' %}" class="nav-btn {% if request.resolver_match.url_name == 'journey' %}active{% endif %}" title="Journey">
+      <span class="nav-icon">🌳</span>
+      <span class="nav-label">Journey</span>
+    </a>
+    <a href="{% url 'nesti' %}" class="nav-btn {% if request.resolver_match.url_name == 'nesti' %}active{% endif %}" title="Nesti">
+      <span class="nav-icon">💬</span>
+      <span class="nav-label">Nesti</span>
+    </a>
+    <a href="{% url 'sanctuary' %}" class="nav-btn {% if request.resolver_match.url_name == 'sanctuary' %}active{% endif %}" title="Sanctuary">
+      <span class="nav-icon">🕊️</span>
+      <span class="nav-label">Sanctuary</span>
+    </a>
+    {% else %}
+    <a href="{% url 'dashboard' %}" class="nav-btn {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" title="Home">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </a>
+    <a href="{% url 'family_member' %}" class="nav-btn {% if 'family' in request.resolver_match.url_name %}active{% endif %}" title="Mom">
+      <span class="nav-icon">💛</span>
+      <span class="nav-label">Mom</span>
+    </a>
+    <a href="{% url 'nesti' %}" class="nav-btn {% if request.resolver_match.url_name == 'nesti' %}active{% endif %}" title="Nesti">
+      <span class="nav-icon">💬</span>
+      <span class="nav-label">Nesti</span>
+    </a>
+    <a href="{% url 'sanctuary' %}" class="nav-btn {% if request.resolver_match.url_name == 'sanctuary' %}active{% endif %}" title="Sanctuary">
+      <span class="nav-icon">🕊️</span>
+      <span class="nav-label">Sanctuary</span>
+    </a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <script src="{% static 'wellnest/app.js' %}"></script>
+  <script>
+    // Global toast
+    function showToast(msg, success=true) {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = 'toast ' + (success ? 'toast-success' : 'toast-error');
+      t.textContent = msg;
+      c.appendChild(t);
+      requestAnimationFrame(() => t.classList.add('show'));
+      setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3200);
+    }
+    // HTMX events
+    document.addEventListener('htmx:afterRequest', (e) => {
+      try {
+        const data = JSON.parse(e.detail.xhr.responseText);
+        if (data.success) showToast('Done! ✨');
+      } catch(err) {}
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
